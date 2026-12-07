@@ -77,3 +77,45 @@ def test_for_loop_var_unused():
     issues = check_unused_var(tree)
     assert len(issues) == 1
     assert "i" in issues[0]["message"]
+
+
+def test_class_assignments_are_checked_in_each_class():
+    tree = parse_code("""
+        class First:
+            value = 10
+            print(value)
+
+        class Second:
+            value = 20
+    """)
+
+    issues = check_unused_var(tree)
+    assert [(issue["line"], issue["message"]) for issue in issues] == [
+        (7, "value"),
+    ]
+
+
+def test_class_body_can_read_module_variable_before_shadowing_it():
+    tree = parse_code("""
+        value = 10
+
+        class Example:
+            value = value + 1
+    """)
+
+    issues = check_unused_var(tree)
+    assert [(issue["line"], issue["message"]) for issue in issues] == [
+        (5, "value"),
+    ]
+
+
+def test_method_default_uses_class_variable():
+    tree = parse_code("""
+        class Example:
+            default_value = 10
+
+            def method(self, value=default_value):
+                return value
+    """)
+
+    assert check_unused_var(tree) == []

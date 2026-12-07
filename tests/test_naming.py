@@ -46,3 +46,25 @@ def test_invalid_variable_and_arg():
     rules = {i["rule"] for i in issues}
     assert "05_ARG_NAMING" in rules
     assert "05_VAR_NAMING" in rules
+
+
+def test_class_and_exception_references():
+    tree = parse_code("""
+        class MyClass:
+            pass
+
+        try:
+            instance = MyClass()
+        except OSError:
+            raise
+    """)
+    assert check_naming_convention(tree) == []
+
+
+def test_invalid_variable_reported_at_assignment_only():
+    tree = parse_code("""BadVar = 1
+print(BadVar)""")
+    issues = check_naming_convention(tree)
+    assert [(issue["line"], issue["rule"]) for issue in issues] == [
+        (1, "05_VAR_NAMING"),
+    ]

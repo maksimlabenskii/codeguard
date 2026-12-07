@@ -31,7 +31,7 @@ def check_naming_convention(tree):
                     "message": f"Функция '{node.name}' должна быть в snake_case"
                 })
 
-        elif isinstance(node, ast.Name):
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             if not _is_snake_case(node.id):
                 issues.append({
                     "line": node.lineno,
