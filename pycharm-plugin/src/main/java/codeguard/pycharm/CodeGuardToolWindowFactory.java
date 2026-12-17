@@ -1,26 +1,27 @@
 package codeguard.pycharm;
 
 import codeguard.pycharm.PythonAnalyzer.Diagnostic;
-import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.fileEditor.OpenFileDescriptor;
+import com.intellij.openapi.module.ModuleUtilCore;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.SystemInfo;
+import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.roots.ProjectRootManager;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowFactory;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
-import com.intellij.ui.components.JBTextField;
 import com.intellij.ui.content.ContentFactory;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
+import com.jetbrains.python.sdk.PythonSdkUtil;
 import org.jetbrains.annotations.NotNull;
 
 import javax.swing.AbstractAction;
@@ -50,12 +51,7 @@ public final class CodeGuardToolWindowFactory implements ToolWindowFactory, Dumb
     }
 
     private static final class CodeGuardPanel extends JPanel {
-        private static final String PYTHON_PATH_KEY = "codeguard.pythonPath";
-        private static final String DEFAULT_PYTHON = SystemInfo.isWindows ? "python" : "python3";
-
         private final Project project;
-        private final PropertiesComponent preferences;
-        private final JBTextField pythonPath;
         private final JButton checkButton = new JButton("Проверить текущий файл");
         private final JBLabel status = new JBLabel("Откройте Python-файл и запустите проверку.");
         private final DiagnosticTableModel results = new DiagnosticTableModel();
@@ -66,17 +62,9 @@ public final class CodeGuardToolWindowFactory implements ToolWindowFactory, Dumb
         private CodeGuardPanel(Project project) {
             super(new BorderLayout(0, JBUI.scale(6)));
             this.project = project;
-            preferences = PropertiesComponent.getInstance(project);
-            pythonPath = new JBTextField(preferences.getValue(PYTHON_PATH_KEY, DEFAULT_PYTHON), 26);
-
             setBorder(JBUI.Borders.empty(6));
             JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEADING, JBUI.scale(6), 0));
-            JBLabel pythonLabel = new JBLabel("Python");
-            pythonLabel.setLabelFor(pythonPath);
-            pythonPath.setToolTipText("Команда или полный путь к локальному интерпретатору Python");
             controls.add(checkButton);
-            controls.add(pythonLabel);
-            controls.add(pythonPath);
             add(controls, BorderLayout.NORTH);
             add(new JBScrollPane(table), BorderLayout.CENTER);
             add(status, BorderLayout.SOUTH);
@@ -112,17 +100,28 @@ public final class CodeGuardToolWindowFactory implements ToolWindowFactory, Dumb
                 status.setText("Откройте файл с расширением .py.");
                 return;
             }
-            String python = pythonPath.getText().strip();
-            if (python.isEmpty()) {
-                status.setText("Укажите команду или путь к Python.");
+            checkedFile = null;
+            results.replace(List.of());
+            Sdk sdk = PythonSdkUtil.findPythonSdk(ModuleUtilCore.findModuleForFile(file, project));
+            if (sdk == null) {
+                sdk = ProjectRootManager.getInstance(project).getProjectSdk();
+            }
+            if (sdk == null || !PythonSdkUtil.isPythonSdk(sdk)) {
+                status.setText("Выберите интерпретатор Python в настройках проекта PyCharm.");
                 return;
             }
-            preferences.setValue(PYTHON_PATH_KEY, python, DEFAULT_PYTHON);
+            if (PythonSdkUtil.isRemote(sdk)) {
+                status.setText("Для проверки выберите локальный интерпретатор Python в настройках проекта.");
+                return;
+            }
+            String python = sdk.getHomePath();
+            if (python == null || python.isBlank()) {
+                status.setText("У выбранного интерпретатора Python отсутствует путь. Проверьте настройки проекта.");
+                return;
+            }
 
             String source = document.getText();
             long version = document.getModificationStamp();
-            checkedFile = null;
-            results.replace(List.of());
             checkButton.setEnabled(false);
             status.setText("Проверяется " + file.getName() + "…");
             new Task.Backgroundable(project, "CodeGuard", true) {

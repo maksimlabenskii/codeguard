@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.maksimlabenskii.codeguard'
-version = '0.1.0'
+version = '0.1.1'
 
 repositories {
     mavenCentral()
@@ -14,6 +14,7 @@ repositories {
 }
 
 def localPyCharm = providers.gradleProperty('pycharmPath').orNull
+def platform = extensions.getByName('intellijPlatform')
 dependencies {
     intellijPlatform {
         if (localPyCharm != null) {
@@ -22,6 +23,10 @@ dependencies {
             create('PY', '2025.2.1')
         }
     }
+    // PyCharm supplies PythonCore at runtime through com.intellij.modules.python.
+    compileOnly files(providers.provider {
+        platform.platformPath.resolve('plugins/python-ce/lib/python-ce.jar').toFile()
+    })
 }
 
 java {
