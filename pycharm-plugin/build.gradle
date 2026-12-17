@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij.platform' version '2.10.0'
+}
+
+group = 'io.github.maksimlabenskii.codeguard'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+def localPyCharm = providers.gradleProperty('pycharmPath').orNull
+dependencies {
+    intellijPlatform {
+        if (localPyCharm != null) {
+            local(localPyCharm)
+        } else {
+            create('PY', '2025.2.1')
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+intellijPlatform {
+    instrumentCode = false
+    buildSearchableOptions = false
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '252'
+            untilBuild = '252.*'
+        }
+    }
+}
+
+def bundleAnalyzer = tasks.register('bundleAnalyzer', Zip) {
+    archiveFileName = 'codeguard.pyz'
+    destinationDirectory = layout.buildDirectory.dir('python')
+    from('src/main/python')
+    from('../codeguard') {
+        include('**/*.py')
+        into('codeguard')
+    }
+}
+
+tasks.named('processResources') {
+    from(bundleAnalyzer)
+}
