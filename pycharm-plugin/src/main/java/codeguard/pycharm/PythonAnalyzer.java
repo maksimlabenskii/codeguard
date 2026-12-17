@@ -45,7 +45,7 @@ final class PythonAnalyzer {
                 handler = new CapturingProcessHandler(command);
             } catch (ExecutionException error) {
                 throw new IllegalStateException(
-                    "Не удалось запустить Python. Проверьте путь к интерпретатору.", error
+                    "Не удалось запустить Python. Проверьте интерпретатор в настройках проекта PyCharm.", error
                 );
             }
 
