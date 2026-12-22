@@ -27,7 +27,7 @@ def test_loops_three_return_error():
     issues = check_loops(tree)
 
     assert len(issues) == 1
-    assert issues[0]["rule"] == "02_TOO_MANY_LOOPS"
+    assert issues[0]["rule"] == "04_TOO_MANY_LOOPS"
 
 
 def test_loops_mixed_return_error():
@@ -41,7 +41,7 @@ def test_loops_mixed_return_error():
     issues = check_loops(tree)
 
     assert len(issues) == 1
-    assert issues[0]["rule"] == "02_TOO_MANY_LOOPS"
+    assert issues[0]["rule"] == "04_TOO_MANY_LOOPS"
 
 def test_loops_not_nested_return_ok():
     tree = parse_code("""

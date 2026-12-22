@@ -22,7 +22,7 @@ def test_invalid_class_name():
     """)
     issues = check_naming_convention(tree)
     assert len(issues) == 1
-    assert issues[0]["rule"] == "05_CLASS_NAMING"
+    assert issues[0]["rule"] == "06_CLASS_NAMING"
 
 
 def test_invalid_function_name():
@@ -32,7 +32,7 @@ def test_invalid_function_name():
     """)
     issues = check_naming_convention(tree)
     assert len(issues) == 1
-    assert issues[0]["rule"] == "05_FUNC_NAMING"
+    assert issues[0]["rule"] == "06_FUNC_NAMING"
 
 
 def test_invalid_variable_and_arg():
@@ -44,8 +44,8 @@ def test_invalid_variable_and_arg():
     assert len(issues) == 2
 
     rules = {i["rule"] for i in issues}
-    assert "05_ARG_NAMING" in rules
-    assert "05_VAR_NAMING" in rules
+    assert "06_ARG_NAMING" in rules
+    assert "06_VAR_NAMING" in rules
 
 
 def test_class_and_exception_references():
@@ -66,5 +66,5 @@ def test_invalid_variable_reported_at_assignment_only():
 print(BadVar)""")
     issues = check_naming_convention(tree)
     assert [(issue["line"], issue["rule"]) for issue in issues] == [
-        (1, "05_VAR_NAMING"),
+        (1, "06_VAR_NAMING"),
     ]

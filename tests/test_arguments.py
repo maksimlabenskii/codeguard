@@ -31,7 +31,7 @@ def test_too_many_arguments():
     """)
     issues = check_many_arguments(tree)
     assert len(issues) == 1
-    assert issues[0]["rule"] == "06_TOO_MANY_ARGUMENTS"
+    assert issues[0]["rule"] == "05_TOO_MANY_ARGUMENTS"
 
 
 def test_star_args_counted():
