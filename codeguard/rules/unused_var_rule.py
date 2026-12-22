@@ -70,8 +70,6 @@ class ScopeVisitor(ast.NodeVisitor):
             scope["assigned"][node.id] = node.lineno
         elif isinstance(node.ctx, ast.Load):
             if isinstance(scope["node"], ast.ClassDef) and node.id not in scope["assigned"]:
-                # Class bodies can read enclosing names, but nested classes
-                # cannot resolve unqualified names in the outer class body.
                 for enclosing_scope in reversed(self.scopes[:-1]):
                     if not isinstance(enclosing_scope["node"], ast.ClassDef):
                         enclosing_scope["loaded"].add(node.id)
