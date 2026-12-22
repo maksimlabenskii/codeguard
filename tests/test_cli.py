@@ -17,7 +17,7 @@ def test_json_output_contains_diagnostics(tmp_path):
     issues = json.loads(result.stdout)
     assert len(issues) == 1
     assert issues[0]["line"] == 1
-    assert issues[0]["rule"] == "05_FUNC_NAMING"
+    assert issues[0]["rule"] == "06_FUNC_NAMING"
     assert "BadName" in issues[0]["message"]
 
 
