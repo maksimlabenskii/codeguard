@@ -36,8 +36,11 @@ def check_many_arguments(tree):
         if count > MAX_ARGUMENTS:
             issues.append({
                 "line": node.lineno,
-                "rule": "06_TOO_MANY_ARGUMENTS",
-                "message": "",
+                "rule": "05_TOO_MANY_ARGUMENTS",
+                "message": (
+                    f"Функция '{node.name}' имеет {count} аргументов, "
+                    f"что больше допустимых {MAX_ARGUMENTS}"
+                ),
             })
 
     return issues

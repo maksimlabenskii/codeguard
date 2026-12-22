@@ -1,36 +1,36 @@
 import ast
 
-LOOP_NODES = {ast.For, ast.While, ast.AsyncFor}
+LOOP_NODES = (ast.For, ast.While, ast.AsyncFor)
+MAX_LOOP_DEPTH = 2
 
-class LoopChecker(ast.NodeVisitor):
-    def __init__(self):
-        self.issues = []
-        self.current_depth = 0
 
-    def _visit_loop(self, node):
-        self.current_depth += 1
+def _visit_loop(node, depth, issues):
+    depth += 1
+    if depth > MAX_LOOP_DEPTH:
+        issues.append({
+            "line": node.lineno,
+            "rule": "04_TOO_MANY_LOOPS",
+            "message": (
+                f"Вложенность циклов превышает {MAX_LOOP_DEPTH} "
+                f"(на строке {node.lineno} глубина {depth})"
+            ),
+        })
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, LOOP_NODES):
+            _visit_loop(child, depth, issues)
+        else:
+            _walk_children(child, depth, issues)
 
-        if self.current_depth > 2:
-            self.issues.append({
-                "line": node.lineno,
-                "rule": "02_TOO_MANY_LOOPS",
-                "message": ""
-            })
 
-        self.generic_visit(node)
+def _walk_children(node, depth, issues):
+    if isinstance(node, LOOP_NODES):
+        _visit_loop(node, depth, issues)
+    else:
+        for child in ast.iter_child_nodes(node):
+            _walk_children(child, depth, issues)
 
-        self.current_depth -= 1
-
-    def visit_For(self, node):
-        self._visit_loop(node)
-
-    def visit_While(self, node):
-        self._visit_loop(node)
-
-    def visit_AsyncFor(self, node):
-        self._visit_loop(node)
 
 def check_loops(tree):
-    checker = LoopChecker()
-    checker.visit(tree)
-    return checker.issues
+    issues = []
+    _walk_children(tree, 0, issues)
+    return issues

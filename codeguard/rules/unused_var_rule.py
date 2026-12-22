@@ -58,7 +58,7 @@ class ScopeVisitor(ast.NodeVisitor):
             self.issues.append({
                 "line": lineno,
                 "rule": "03_UNUSED_VAR",
-                "message": f"{name}",
+                "message": f"Переменная '{name}' объявлена, но не используется",
             })
 
     def visit_Name(self, node):

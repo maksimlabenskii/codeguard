@@ -17,9 +17,9 @@ def analyze_file(file_path):
             tree = ast.parse(source)
         except SyntaxError as e:
             return [{
-                "line": e.lineno,
+                "line": e.lineno or 0,
                 "rule": "02_SYNTAX_ERROR",
-                'message': ""
+                'message': f"Синтаксическая ошибка: {e.msg}",
             }]
 
     issues = []

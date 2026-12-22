@@ -14,7 +14,8 @@ def check_empty_except(tree):
             issues.append({
                 "line": node.lineno,
                 "rule": "01_EMPTY_EXCEPTION",
-                "message": ""
+                "message": f"Пустой обработчик except на строке {node.lineno}: "
+                           f"добавьте логирование или raise",
             })
 
     return issues
@@ -51,7 +52,8 @@ def check_missing_raise(tree):
             issues.append({
                 "line": node.lineno,
                 "rule": "01_MISSING_RAISE_EXCEPTION",
-                "message": ""
+                "message": f"Обработчик except на строке {node.lineno} не содержит raise "
+                           f"и не логирует ошибку",
             })
 
     return issues
@@ -68,7 +70,8 @@ def check_broad_except(tree):
                 issues.append({
                     "line": node.lineno,
                     "rule": "01_BROAD_EXCEPTION",
-                    "message": ""
+                    "message": f"Слишком широкий перехват {node.type.id!r} на строке {node.lineno}: "
+                               f"укажите конкретный тип исключения",
                 })
 
     return issues
