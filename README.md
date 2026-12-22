@@ -83,7 +83,11 @@ API (CLI / PyCharm-плагин) → чтение файла → `ast.parse` →
 - `06_ARG_NAMING` — аргумент не в snake_case
 
 ### 07. Транзакции
-- `07_*` — работа с транзакциями без commit/rollback (описание уточним при реализации)
+- `07_TRANSACTION_NO_COMMIT` — транзакция открыта (`begin`/`transaction`), но не закоммичена
+- `07_TRANSACTION_NO_ROLLBACK` — есть `commit`, но нет `rollback` в обработке исключений
+
+Контекстные менеджеры `with ...begin():` / `with ...transaction():` считаются
+корректными и не порождают ошибок.
 
 ### 08. Дублирование кода
 - `08_DUPLICATED_CODE` — повторяющиеся блоки кода
