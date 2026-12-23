@@ -10,6 +10,7 @@ from codeguard.rules.naming_rule import check_naming_convention
 from codeguard.rules.unused_var_rule import check_unused_var
 from codeguard.rules.transaction_rule import check_transactions
 from codeguard.rules.duplication_rule import check_duplication
+from codeguard.rules.oop_rule import check_oop
 
 def analyze_file(file_path):
     with open(file_path, 'r', encoding="utf-8") as f:
@@ -36,6 +37,7 @@ def analyze_file(file_path):
         check_unused_var,
         check_transactions,
         check_duplication,
+        check_oop,
     ]
 
     for rule in rules:
